@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Carrom Pool Clone</title>
+  <style>
+    body {
+      text-align: center;
+      background: #2c3e50;
+      color: white;
+      font-family: Arial;
+    }
+    canvas {
+      background: #f5deb3;
+      border: 10px solid #8b4513;
+      margin-top: 20px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Carrom Pool Clone</h1>
+<canvas id="gameCanvas" width="400" height="400"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let striker = { x: 200, y: 350, radius: 10, dx: 0, dy: 0 };
+
+let coins = [
+  { x: 200, y: 200, radius: 8 },
+  { x: 220, y: 200, radius: 8 },
+  { x: 180, y: 200, radius: 8 }
+];
+
+let aiming = false;
+let aimX = 0, aimY = 0;
+
+canvas.addEventListener("mousedown", () => aiming = true);
+
+canvas.addEventListener("mousemove", (e) => {
+  if (aiming) {
+    aimX = e.offsetX;
+    aimY = e.offsetY;
+  }
+});
+
+canvas.addEventListener("mouseup", () => {
+  aiming = false;
+  striker.dx = (striker.x - aimX) * 0.1;
+  striker.dy = (striker.y - aimY) * 0.1;
+});
+
+function drawCircle(x, y, r, color) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function update() {
+  striker.x += striker.dx;
+  striker.y += striker.dy;
+
+  striker.dx *= 0.98;
+  striker.dy *= 0.98;
+
+  if (striker.x < 10 || striker.x > 390) striker.dx *= -1;
+  if (striker.y < 10 || striker.y > 390) striker.dy *= -1;
+
+  coins.forEach(c => {
+    let dx = striker.x - c.x;
+    let dy = striker.y - c.y;
+    let dist = Math.sqrt(dx*dx + dy*dy);
+
+    if (dist < striker.radius + c.radius) {
+      c.x += dx * 0.2;
+      c.y += dy * 0.2;
+    }
+  });
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  coins.forEach(c => drawCircle(c.x, c.y, c.radius, "black"));
+
+  drawCircle(striker.x, striker.y, striker.radius, "white");
+
+  if (aiming) {
+    ctx.beginPath();
+    ctx.moveTo(striker.x, striker.y);
+    ctx.lineTo(aimX, aimY);
+    ctx.strokeStyle = "red";
+    ctx.stroke();
+  }
+}
+
+function gameLoop() {
+  update();
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
